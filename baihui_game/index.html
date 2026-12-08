@@ -1,0 +1,1912 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>送终 · The Last Trade</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --stage-x: 0px;
+    --stage-y: 0px;
+    --stage-w: 100vw;
+    --stage-h: 100vh;
+    /* Strict neutral archival B&W default for art-festival exhibition (full color only in debug mode!) */
+    --ui-ink: #0e0e0e;
+    --ui-paper: #e6e6e6;
+    --ui-muted: #9a9a9a;
+    --ui-accent: #e6e6e6;
+    /* Crisp hard 1-bit ink knockout outline (replaces blurry modern web shadows) */
+    --ui-knockout:
+      -1px -1px 0 var(--ui-ink),  0 -1px 0 var(--ui-ink),  1px -1px 0 var(--ui-ink),
+      -1px  0   0 var(--ui-ink),                           1px  0   0 var(--ui-ink),
+      -1px  1px 0 var(--ui-ink),  0  1px 0 var(--ui-ink),  1px  1px 0 var(--ui-ink),
+       0    2px 0 var(--ui-ink),  0 -2px 0 var(--ui-ink), -2px  0   0 var(--ui-ink), 2px 0 0 var(--ui-ink);
+    --t3d-band-h: clamp(54px, calc(var(--stage-h) * 0.112), 78px);
+  }
+  body.debug-color {
+    --ui-ink: #07090d;
+    --ui-paper: #e4e8ec;
+    --ui-muted: #98a2ae;
+    --ui-accent: #8a0b0b;
+  }
+  body.debug-color.corpse-zhou {
+    --ui-ink: #0d1016;
+    --ui-paper: #e5e9ec;
+    --ui-muted: #9ba5b0;
+    --ui-accent: #d62828;
+  }
+  body.debug-color.corpse-li {
+    --ui-ink: #0f1012;
+    --ui-paper: #e2e5e0;
+    --ui-muted: #9ea39c;
+    --ui-accent: #e2e5e0;
+  }
+  body.debug-color.corpse-chen {
+    --ui-ink: #100d0c;
+    --ui-paper: #eae3d2;
+    --ui-muted: #a69f8f;
+    --ui-accent: #8a0b0b;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    background: var(--ui-ink);
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, "Times New Roman", serif;
+  }
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    outline: none;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    transition: transform 0.10s linear;
+    cursor: crosshair;
+  }
+  /* 2D monochrome runs natively inside the 480x270 WebGL2 LUT pass (zero full-screen CSS filter copy!) */
+
+  /* Discreet Obra Dinn debug pipeline toolbar — 100% hidden unless debug mode is active (?debug=1 or F9) */
+  #debug-bar {
+    position: fixed;
+    top: calc(var(--stage-y) + 8px);
+    right: calc(100vw - var(--stage-x) - var(--stage-w) + 8px);
+    z-index: 40;
+    display: none;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px;
+    max-width: min(92vw, 560px);
+    padding: 5px 6px;
+    background: var(--ui-ink);
+    border: 1px solid var(--ui-paper);
+    box-shadow: 0 0 0 2px var(--ui-ink), 0 0 0 3px var(--ui-paper);
+    pointer-events: auto;
+  }
+  body.debug-open #debug-bar { display: flex; }
+  #debug-bar .dbg-tag {
+    font: 700 10px/1 monospace;
+    letter-spacing: 0.08em;
+    color: var(--ui-muted);
+    padding: 5px 4px 4px;
+    align-self: center;
+  }
+  #debug-bar button {
+    appearance: none;
+    border: 1px solid var(--ui-muted);
+    border-radius: 0;
+    background: var(--ui-ink);
+    color: var(--ui-paper);
+    font: 11px/1 monospace, "Noto Serif SC", sans-serif;
+    padding: 4px 6px;
+    cursor: pointer;
+    letter-spacing: 0.03em;
+  }
+  #debug-bar button.on {
+    background: var(--ui-paper);
+    color: var(--ui-ink);
+    border-color: var(--ui-paper);
+    font-weight: 700;
+  }
+
+  /* Engraved 1px double-hairline portrait darkroom frame */
+  #stage-frame {
+    position: fixed;
+    left: var(--stage-x);
+    top: var(--stage-y);
+    width: var(--stage-w);
+    height: var(--stage-h);
+    pointer-events: none;
+    z-index: 7;
+    opacity: 0;
+    border-top: 1px solid var(--ui-paper);
+    border-bottom: 1px solid var(--ui-paper);
+    box-shadow: 0 -2px 0 var(--ui-ink), 0 2px 0 var(--ui-ink);
+    transition: opacity 0.25s linear;
+  }
+  body.portrait #stage-frame { opacity: 0.42; }
+  body.portrait.tableau3d-active #stage-frame { opacity: 0.85; }
+
+  /* Cinema letterbox bands anchored strictly to the 16:9 stage */
+  .letterbox {
+    position: fixed;
+    left: var(--stage-x);
+    width: var(--stage-w);
+    height: 0;
+    background: var(--ui-ink);
+    pointer-events: none;
+    z-index: 10;
+    transition: height 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #letterbox-top { top: var(--stage-y); }
+  #letterbox-bot { top: calc(var(--stage-y) + var(--stage-h)); transform: translateY(-100%); }
+  body.cg-mode .letterbox { height: calc(var(--stage-h) * 0.056); }
+  body.compact-landscape.cg-mode .letterbox { height: calc(var(--stage-h) * 0.036); }
+  body.portrait.cg-mode .letterbox { height: 0; }
+
+  /* 3D Obra Dinn mode: 100% pure edge-to-edge frame; solid ink bottom band ONLY when a line speaks! */
+  body.tableau3d-active #letterbox-top { height: 0 !important; }
+  body.tableau3d-active #letterbox-bot {
+    height: 0;
+    border-top: 0 solid transparent;
+    transition: height 0.20s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  body.tableau3d-active.sub-open:not(.portrait) #letterbox-bot,
+  body.tableau3d-active:not(.portrait):has(#sub-text.show) #letterbox-bot {
+    height: var(--t3d-band-h);
+    border-top: 1px solid var(--ui-paper);
+    box-shadow: 0 -2px 0 var(--ui-ink);
+  }
+  body.compact-landscape.tableau3d-active {
+    --t3d-band-h: clamp(42px, 13.5dvh, 56px);
+  }
+
+  /* Subtle screen FX overlays (2D only — disabled in 3D so output stays bit-exact 1-bit!) */
+  #fx-vignette {
+    position: fixed;
+    left: var(--stage-x);
+    top: var(--stage-y);
+    width: var(--stage-w);
+    height: var(--stage-h);
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0) 54%, rgba(8,8,8,0.68) 100%);
+    z-index: 6;
+    transition: background 0.6s ease, opacity 0.3s ease;
+  }
+  #fx-vignette.nausea {
+    background: radial-gradient(ellipse at center, rgba(16,16,16,0) 40%, rgba(10,10,10,0.84) 100%);
+  }
+  body.debug-color #fx-vignette.nausea {
+    background: radial-gradient(ellipse at center, rgba(16,24,14,0) 40%, rgba(16,28,15,0.82) 100%);
+  }
+
+  /* Strobe shock flash — forced instant crimson red on corpse discovery per user decision A2 (opacity:0 at rest) */
+  #fx-red-strobe {
+    position: fixed;
+    left: var(--stage-x);
+    top: var(--stage-y);
+    width: var(--stage-w);
+    height: var(--stage-h);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 15;
+    background: radial-gradient(
+      ellipse at center,
+      rgba(176, 14, 22, 0.56) 0%,
+      rgba(132, 8, 16, 0.84) 68%,
+      rgba(68, 3, 8, 0.96) 100%
+    );
+    mix-blend-mode: screen;
+  }
+  #fx-red-strobe.shock {
+    animation: corpse-red-shock 0.96s steps(1, end) forwards;
+  }
+  @keyframes corpse-red-shock {
+    0%   { opacity: 0; }
+    4%   { opacity: 0.78; }
+    11%  { opacity: 0.14; }
+    19%  { opacity: 0.88; }
+    29%  { opacity: 0.08; }
+    39%  { opacity: 0.64; }
+    51%  { opacity: 0.16; }
+    63%  { opacity: 0.44; }
+    78%  { opacity: 0.12; }
+    90%  { opacity: 0.22; }
+    100% { opacity: 0; }
+  }
+
+  /* Legacy 2D corpse fallback flicker (monochrome by default; strictly off when 3D WebGL2 tableau is active) */
+  #fx-corpse-pulse {
+    position: fixed;
+    left: var(--stage-x);
+    top: var(--stage-y);
+    width: var(--stage-w);
+    height: var(--stage-h);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 9;
+    background: radial-gradient(
+      ellipse at center,
+      rgba(210, 210, 210, 0.08) 28%,
+      rgba(150, 150, 150, 0.24) 78%,
+      rgba(80, 80, 80, 0.42) 100%
+    );
+    mix-blend-mode: screen;
+    transition: opacity 0.35s ease;
+  }
+  body.debug-color #fx-corpse-pulse {
+    background: radial-gradient(
+      ellipse at center,
+      rgba(148, 12, 20, 0.12) 28%,
+      rgba(128, 8, 14, 0.42) 78%,
+      rgba(74, 4, 8, 0.68) 100%
+    );
+  }
+  body.corpse-zhou #fx-corpse-pulse { animation: zhou-red-flicker 1.72s infinite; }
+  body.corpse-li #fx-corpse-pulse,
+  body.corpse-chen #fx-corpse-pulse { animation: corpse-dread-flicker 2.4s infinite; }
+  @keyframes zhou-red-flicker {
+    0%, 100% { opacity: 0.22; }
+    12% { opacity: 0.72; } 17% { opacity: 0.16; } 24% { opacity: 0.86; }
+    38% { opacity: 0.56; } 44% { opacity: 0.14; } 52% { opacity: 0.76; }
+    66% { opacity: 0.18; } 74% { opacity: 0.04; } 88% { opacity: 0.06; }
+  }
+  @keyframes corpse-dread-flicker {
+    0%, 100% { opacity: 0.12; }
+    14% { opacity: 0.54; } 20% { opacity: 0.14; } 28% { opacity: 0.62; }
+    38% { opacity: 0.18; } 64% { opacity: 0.10; } 70% { opacity: 0.46; } 75% { opacity: 0.12; }
+  }
+
+  #fx-flash {
+    position: fixed;
+    left: var(--stage-x);
+    top: var(--stage-y);
+    width: var(--stage-w);
+    height: var(--stage-h);
+    pointer-events: none;
+    background: var(--ui-paper);
+    opacity: 0;
+    z-index: 12;
+    transition: opacity 0.85s ease;
+  }
+  #fx-flash.on {
+    opacity: 0.88;
+    transition: opacity 0.04s linear;
+  }
+  #scene-veil {
+    position: fixed;
+    inset: 0;
+    background: var(--ui-ink);
+    opacity: 1;
+    pointer-events: none;
+    transition: opacity 0.72s ease;
+    z-index: 14;
+  }
+  #scene-veil.fast { transition: opacity 0.28s ease; }
+  #scene-veil.clear { opacity: 0; }
+
+  /* =========================================================================
+     SHARED SIGNATURE COMPONENT: OBRA DINN DOUBLE-BORDERED ENGRAVED KEYCAP
+     Zero border-radius, zero alpha blur, strict 1-bit solid ink + paper lines.
+     ========================================================================= */
+  .od-key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: clamp(28px, calc(var(--stage-w) * 0.028), 38px);
+    height: clamp(24px, calc(var(--stage-w) * 0.023), 30px);
+    padding: 0 9px;
+    background: var(--ui-ink);
+    color: var(--ui-paper);
+    border: 1px solid var(--ui-paper);
+    box-shadow:
+      0 0 0 2px var(--ui-ink),
+      0 0 0 3px var(--ui-paper),
+      0 0 0 4px var(--ui-ink);
+    font-family: Georgia, "Times New Roman", "Noto Serif SC", "Songti SC", serif;
+    font-size: clamp(11px, calc(var(--stage-w) * 0.0115), 14px);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    border-radius: 0;
+    white-space: nowrap;
+  }
+  .od-key-wide {
+    min-width: clamp(66px, calc(var(--stage-w) * 0.064), 86px);
+    padding: 0 14px;
+  }
+  .od-verb {
+    color: var(--ui-paper);
+    font-size: clamp(13px, calc(var(--stage-w) * 0.014), 17.5px);
+    line-height: 1.15;
+    letter-spacing: 0.30em;
+    padding-left: 0.30em;
+    font-weight: 500;
+    text-shadow: var(--ui-knockout);
+    white-space: nowrap;
+  }
+  .od-touch-lbl { display: none; }
+  @media (hover: none) and (pointer: coarse) {
+    .od-desk-lbl { display: none; }
+    .od-touch-lbl { display: inline; }
+  }
+  body.portrait .od-desk-lbl { display: none; }
+  body.portrait .od-touch-lbl { display: inline; }
+
+  /* 1. Archival Woodcut Frontispiece Title Screen over live snowy pixel scene */
+  #title-screen {
+    position: fixed;
+    left: var(--stage-x);
+    top: var(--stage-y);
+    width: var(--stage-w);
+    height: var(--stage-h);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: calc(var(--stage-h) * 0.145);
+    padding-bottom: calc(var(--stage-h) * 0.052);
+    pointer-events: none;
+    z-index: 20;
+    opacity: 1;
+    transition: opacity 0.95s ease;
+  }
+  #title-screen.hide { opacity: 0; }
+  #title-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .title-rule {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: clamp(150px, calc(var(--stage-w) * 0.22), 290px);
+    margin: 0;
+  }
+  .title-rule::before,
+  .title-rule::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--ui-paper);
+    box-shadow: 0 1px 0 var(--ui-ink), 0 -1px 0 var(--ui-ink);
+  }
+  .title-rule-dia {
+    width: 6px;
+    height: 6px;
+    border: 1px solid var(--ui-paper);
+    background: var(--ui-ink);
+    transform: rotate(45deg);
+    box-shadow: 0 0 0 1px var(--ui-ink);
+  }
+  #title-cn {
+    margin-top: clamp(14px, calc(var(--stage-h) * 0.028), 22px);
+    color: var(--ui-paper);
+    font-size: clamp(30px, calc(var(--stage-w) * 0.042), 54px);
+    font-weight: 400;
+    letter-spacing: 0.78em;
+    padding-left: 0.78em;
+    line-height: 1.15;
+    text-shadow:
+      var(--ui-knockout),
+      0 3px 0 var(--ui-ink),
+      2px 2px 0 var(--ui-ink),
+      -2px 2px 0 var(--ui-ink);
+  }
+  #title-en {
+    margin-top: clamp(10px, calc(var(--stage-h) * 0.018), 14px);
+    margin-bottom: clamp(12px, calc(var(--stage-h) * 0.024), 18px);
+    color: var(--ui-paper);
+    opacity: 0.84;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(9.5px, calc(var(--stage-w) * 0.010), 12.5px);
+    letter-spacing: 0.48em;
+    padding-left: 0.48em;
+    text-transform: uppercase;
+    text-shadow: var(--ui-knockout);
+  }
+  #title-rule-bot {
+    width: clamp(110px, calc(var(--stage-w) * 0.145), 196px);
+    height: 3px;
+    border-top: 1px solid var(--ui-paper);
+    border-bottom: 1px solid var(--ui-paper);
+    box-shadow: 0 -1px 0 var(--ui-ink), 0 1px 0 var(--ui-ink);
+    opacity: 0.72;
+  }
+  #title-pulse {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    animation: od-step-pulse 2.2s infinite steps(2, end);
+  }
+  @keyframes od-step-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.62; }
+  }
+
+  /* 2. Stark Centered Silent-Film / Obra Dinn Cold-Open Intertitle (#opening-stage) */
+  #opening-stage {
+    position: fixed;
+    left: var(--stage-x);
+    top: var(--stage-y);
+    width: var(--stage-w);
+    height: var(--stage-h);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 calc(var(--stage-w) * 0.14);
+    pointer-events: none;
+    z-index: 19;
+    opacity: 0;
+    transition: opacity 0.65s ease;
+  }
+  #opening-stage.show { opacity: 1; }
+  #opening-line {
+    max-width: 28em;
+    text-align: center;
+    color: var(--ui-paper);
+    font-size: clamp(15px, calc(var(--stage-w) * 0.022), 28px);
+    line-height: 2.05;
+    letter-spacing: 0.22em;
+    padding-left: 0.22em;
+    font-weight: 400;
+    white-space: pre-line;
+    text-wrap: pretty;
+    text-shadow: var(--ui-knockout);
+    opacity: 0;
+    transition: opacity 0.55s ease;
+  }
+  #opening-line.show { opacity: 1; }
+
+  /* 3. Borderless Literary / Silent-Film Subtitle Layer (ZERO floating dialog boxes!) */
+  #sub-layer {
+    position: fixed;
+    left: var(--stage-x);
+    width: var(--stage-w);
+    bottom: calc(100dvh - var(--stage-y) - var(--stage-h) + var(--stage-h) * 0.068);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    pointer-events: none;
+    padding: 0 calc(var(--stage-w) * 0.075);
+    z-index: 18;
+  }
+  #sub-text {
+    max-width: 42em;
+    text-align: center;
+    color: var(--ui-paper);
+    font-size: clamp(13px, calc(var(--stage-w) * 0.0155), 20px);
+    line-height: 1.72;
+    letter-spacing: 0.11em;
+    padding-left: 0.11em;
+    font-weight: 400;
+    text-shadow: var(--ui-knockout);
+    opacity: 0;
+    transition: opacity 0.24s linear;
+    white-space: pre-line;
+    text-wrap: pretty;
+  }
+  #sub-text.show { opacity: 1; }
+  #sub-text.tense-2 {
+    color: var(--ui-paper);
+    text-shadow:
+      -1px -1px 0 var(--ui-ink), 1px -1px 0 var(--ui-ink),
+      -1px  1px 0 var(--ui-ink), 1px  1px 0 var(--ui-ink),
+       0    2px 0 var(--ui-ink), 0   -1px 0 var(--ui-ink);
+  }
+  body.debug-color #sub-text.tense-2 {
+    text-shadow:
+      -1px -1px 0 var(--ui-ink), 1px -1px 0 var(--ui-ink),
+      -1px  1px 0 var(--ui-ink), 1px  1px 0 var(--ui-ink),
+       0    2px 0 #3a0608,       0   -1px 0 var(--ui-ink);
+  }
+
+  /* In 3D mode (desktop/landscape), nest subtitle cleanly inside the seamless bottom solid ink band */
+  body.tableau3d-active:not(.portrait) #sub-layer {
+    bottom: calc(100dvh - var(--stage-y) - var(--stage-h));
+    height: var(--t3d-band-h);
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 2px calc(var(--stage-w) * 0.055) 0;
+  }
+  body.tableau3d-active:not(.portrait) #sub-text {
+    background: none;
+    border: none;
+    padding: 0;
+    text-shadow: none;
+    color: var(--ui-paper);
+    font-size: clamp(14px, calc(var(--stage-w) * 0.0162), 21px);
+    font-weight: 500;
+    line-height: 1.48;
+    letter-spacing: 0.14em;
+  }
+  body.tableau3d-active:not(.portrait) #next-dot {
+    margin-top: 0;
+    flex-shrink: 0;
+  }
+
+  /* Zero-reflow per-character typewriter reveal + organic staggered micro-tremor */
+  .ch-grp { display: inline; white-space: nowrap; }
+  .ch {
+    display: inline-block;
+    opacity: 0;
+    transition: opacity 0.09s linear;
+  }
+  .ch.on { opacity: 1; }
+  .ch.sp { white-space: pre; }
+  .ch-t { display: inline-block; will-change: transform; }
+  .ch-t.t1 {
+    animation: ch-tremor-1 var(--td, 0.22s) infinite steps(1, end);
+    animation-delay: var(--tl, 0s);
+  }
+  .ch-t.t2 {
+    animation: ch-tremor-2 var(--td, 0.17s) infinite steps(1, end);
+    animation-delay: var(--tl, 0s);
+  }
+  @keyframes ch-tremor-1 {
+    0%, 100% { transform: translate(0px, 0px); }
+    20% { transform: translate(0.5px, -0.4px); }
+    40% { transform: translate(-0.4px, 0.4px); }
+    60% { transform: translate(0.35px, 0.35px); }
+    80% { transform: translate(-0.5px, -0.3px); }
+  }
+  @keyframes ch-tremor-2 {
+    0%, 100% { transform: translate(0px, 0px); }
+    14% { transform: translate(1.0px, -0.8px); }
+    28% { transform: translate(-0.9px, 0.7px); }
+    42% { transform: translate(0.6px, 0.9px); }
+    57% { transform: translate(-1.0px, -0.6px); }
+    71% { transform: translate(0.8px, -0.5px); }
+    85% { transform: translate(-0.6px, 0.9px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ch-t.t1, .ch-t.t2 { animation: none; }
+  }
+
+  /* Crisp 1-bit hollow engraved diamond continue indicator (replaces blurry web circle!) */
+  #next-dot {
+    margin-top: 10px;
+    width: 6px;
+    height: 6px;
+    border: 1px solid var(--ui-paper);
+    background: var(--ui-ink);
+    box-shadow: 0 0 0 1px var(--ui-ink);
+    transform: rotate(45deg);
+    opacity: 0;
+    transition: opacity 0.18s linear;
+  }
+  #next-dot.show {
+    opacity: 1;
+    animation: dia-blink 1.1s infinite steps(2, end);
+  }
+  @keyframes dia-blink {
+    0%, 100% { background: var(--ui-ink); opacity: 1; }
+    50% { background: var(--ui-paper); opacity: 0.92; }
+  }
+
+  /* 4. 2D Interaction Prompt: Obra Dinn Double-Bordered Keycap [E] + Bare Verb */
+  #act-hint {
+    position: fixed;
+    left: calc(var(--stage-x) + var(--stage-w) * 0.5);
+    bottom: calc(100dvh - var(--stage-y) - var(--stage-h) + max(16px, calc(var(--stage-h) * 0.048)));
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    color: var(--ui-paper);
+    font-size: clamp(12px, calc(var(--stage-w) * 0.013), 16px);
+    letter-spacing: 0.28em;
+    padding-left: 0.28em;
+    line-height: 1.15;
+    text-shadow: var(--ui-knockout);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.16s linear;
+    z-index: 17;
+    white-space: nowrap;
+  }
+  #act-hint::before {
+    content: 'F';
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: clamp(58px, calc(var(--stage-w) * 0.056), 74px);
+    height: clamp(22px, calc(var(--stage-w) * 0.021), 27px);
+    padding: 0 10px;
+    margin-left: -0.28em;
+    background: var(--ui-ink);
+    color: var(--ui-paper);
+    border: 1px solid var(--ui-paper);
+    box-shadow:
+      0 0 0 2px var(--ui-ink),
+      0 0 0 3px var(--ui-paper),
+      0 0 0 4px var(--ui-ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(10.5px, calc(var(--stage-w) * 0.0105), 13px);
+    letter-spacing: 0.08em;
+    text-shadow: none;
+  }
+  @media (hover: none) and (pointer: coarse) {
+    #act-hint::before {
+      content: '点按';
+      font-family: "Noto Serif SC", "Songti SC", serif;
+      min-width: 48px;
+      letter-spacing: 0.18em;
+      padding-left: calc(10px + 0.18em);
+    }
+  }
+  #act-hint.show { opacity: 1; }
+
+  /* =========================================================================
+     5. 1-BIT WEBGL2 3D FROZEN DEATH-MOMENT TABLEAU (#view3d) — FRAMELESS!
+     Zero top-left badge, zero top-right web bar, zero translucent dialog box.
+     ========================================================================= */
+  #view3d {
+    position: fixed;
+    left: var(--stage-x);
+    top: var(--stage-y);
+    width: var(--stage-w);
+    height: var(--stage-h);
+    z-index: 5;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--ui-ink);
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    cursor: grab;
+    touch-action: none;
+    transition: opacity 0.12s linear;
+  }
+  #view3d.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  #view3d:active { cursor: grabbing; }
+  /* Preserve strict bit-exact quantized 1-bit palette (zero smooth CSS vignette/pulse fog!) */
+  body.tableau3d-active #fx-corpse-pulse,
+  body.tableau3d-active #fx-vignette {
+    opacity: 0 !important;
+    animation: none !important;
+  }
+
+  #t3d-stage {
+    position: fixed;
+    left: var(--stage-x);
+    top: var(--stage-y);
+    width: var(--stage-w);
+    height: var(--stage-h);
+    z-index: 16;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  /* Bottom-center Obra Dinn double-bordered keycap cluster ([A] [D] + bare verb) — free-look ONLY! */
+  #t3d-hud {
+    position: absolute;
+    left: 50%;
+    bottom: max(18px, calc(var(--stage-h) * 0.044));
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s linear;
+  }
+  #t3d-hud.show { opacity: 1; }
+  /* Hide orbit keycaps while dialogue caption band is visible OR while 3D clue reticle is locked on */
+  body.sub-open:not(.portrait) #t3d-hud,
+  body:not(.portrait):has(#sub-text.show) #t3d-hud,
+  #t3d-stage:has(#t3d-reticle.show) #t3d-hud {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  #t3d-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    pointer-events: auto;
+  }
+  body.sub-open:not(.portrait) #t3d-controls,
+  body:not(.portrait):has(#sub-text.show) #t3d-controls,
+  #t3d-stage:has(#t3d-reticle.show) #t3d-controls {
+    pointer-events: none !important;
+  }
+  .t3d-btn {
+    appearance: none;
+    cursor: pointer;
+    border-radius: 0;
+    transition: background 0.08s linear, color 0.08s linear;
+  }
+  .t3d-btn:hover, .t3d-btn:active {
+    background: var(--ui-paper);
+    color: var(--ui-ink);
+  }
+  #t3d-hud.twist-prompt .t3d-btn-dir {
+    animation: key-nudge 1.3s infinite steps(2, end);
+  }
+  @keyframes key-nudge {
+    0%, 100% { background: var(--ui-ink); color: var(--ui-paper); }
+    50% { background: var(--ui-paper); color: var(--ui-ink); }
+  }
+  #t3d-hint {
+    pointer-events: none;
+  }
+
+  /* 3D-Projected Obra Dinn Clue Keycap Pin (exact screenshot language: double-bordered Space + verb + stem + ◇) */
+  #t3d-reticle {
+    appearance: none;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, calc(-100% - 26px));
+    background: transparent;
+    border: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.14s linear;
+  }
+  #t3d-reticle::before {
+    /* Fine vertical 1px engraving stem pinned straight to the razor blade */
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 4px);
+    width: 1px;
+    height: 17px;
+    transform: translateX(-50%);
+    background: var(--ui-paper);
+    box-shadow: 1px 0 0 var(--ui-ink), -1px 0 0 var(--ui-ink);
+  }
+  #t3d-reticle::after {
+    /* Razor-crisp hollow 1-bit diamond anchor right on the 3D razor world position */
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 22px);
+    width: 8px;
+    height: 8px;
+    transform: translate(-50%, -50%) rotate(45deg);
+    background: var(--ui-ink);
+    border: 1px solid var(--ui-paper);
+    box-shadow: 0 0 0 1px var(--ui-ink);
+  }
+  #t3d-reticle.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  #t3d-reticle.show::after {
+    animation: ret-dia-pulse 1.1s infinite steps(2, end);
+  }
+  #t3d-reticle:hover .od-key,
+  #t3d-reticle:active .od-key {
+    background: var(--ui-paper);
+    color: var(--ui-ink);
+  }
+  @keyframes ret-dia-pulse {
+    0%, 100% { background: var(--ui-accent); border-color: var(--ui-paper); }
+    50% { background: var(--ui-paper); border-color: var(--ui-ink); }
+  }
+
+  /* =========================================================================
+     6. MOBILE PORTRAIT EXHIBITION DARKROOM (full-width 16:9 art + pure void)
+     Zero UI covering the 16:9 pixel or 3D woodcut frame!
+     ========================================================================= */
+  body.portrait #title-screen {
+    inset: 0;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    justify-content: flex-start;
+  }
+  body.portrait #title-head {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: max(calc(env(safe-area-inset-top) + 32px), calc(var(--stage-y) * 0.34));
+  }
+  body.portrait .title-rule { width: 170px; }
+  body.portrait #title-cn {
+    font-size: clamp(30px, 8.6vw, 40px);
+    letter-spacing: 0.64em;
+    padding-left: 0.64em;
+  }
+  body.portrait #title-en {
+    font-size: 10px;
+    letter-spacing: 0.38em;
+    padding-left: 0.38em;
+  }
+  body.portrait #title-pulse {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    top: calc(var(--stage-y) + var(--stage-h) + clamp(42px, 7dvh, 76px));
+  }
+
+  body.portrait #opening-stage {
+    left: 0;
+    top: calc(var(--stage-y) + var(--stage-h));
+    width: 100%;
+    height: calc(100dvh - var(--stage-y) - var(--stage-h) - env(safe-area-inset-bottom));
+    padding: 0 8vw;
+    align-items: flex-start;
+    padding-top: clamp(34px, 6dvh, 64px);
+  }
+  body.portrait #opening-line {
+    font-size: clamp(14.5px, 4.1vw, 17.5px);
+    line-height: 2.05;
+    letter-spacing: 0.10em;
+    padding-left: 0.10em;
+    text-shadow: none;
+  }
+
+  body.portrait #sub-layer {
+    left: 0;
+    width: 100%;
+    top: calc(var(--stage-y) + var(--stage-h) + clamp(28px, 4.8dvh, 48px));
+    bottom: auto;
+    max-height: calc(100dvh - var(--stage-y) - var(--stage-h) - 24px - env(safe-area-inset-bottom));
+    padding: 0 7vw;
+    justify-content: flex-start;
+  }
+  body.portrait #sub-text {
+    max-width: min(24em, 86vw);
+    font-size: clamp(14px, 3.85vw, 16.5px);
+    line-height: 1.92;
+    letter-spacing: 0.08em;
+    padding-left: 0.08em;
+    text-shadow: none;
+  }
+  body.portrait #next-dot { margin-top: 18px; }
+
+  body.portrait #act-hint {
+    left: 50%;
+    top: calc(var(--stage-y) + var(--stage-h) + clamp(28px, 4.8dvh, 48px));
+    bottom: auto;
+    font-size: 13px;
+    letter-spacing: 0.26em;
+    text-shadow: none;
+  }
+  body.portrait #act-hint::before {
+    content: '点按';
+    font-family: "Noto Serif SC", "Songti SC", serif;
+    min-width: 52px;
+    height: 24px;
+    letter-spacing: 0.20em;
+    padding-left: calc(10px + 0.20em);
+  }
+
+  /* In portrait 3D mode, place orbit keycaps cleanly in darkroom margin ABOVE the 16:9 frame */
+  body.portrait #t3d-hud {
+    top: -66px;
+    bottom: auto;
+    gap: 7px;
+  }
+  body.portrait #t3d-hud .od-verb {
+    font-size: 11.5px;
+    letter-spacing: 0.24em;
+    text-shadow: none;
+    color: var(--ui-muted);
+  }
+
+  /* =========================================================================
+     7. COMPACT MOBILE LANDSCAPE (e.g. 844x390 / 667x375)
+     ========================================================================= */
+  body.compact-landscape #title-screen {
+    padding-top: calc(var(--stage-h) * 0.11);
+    padding-bottom: calc(var(--stage-h) * 0.08);
+  }
+  body.compact-landscape #title-cn {
+    font-size: clamp(24px, 7.6dvh, 34px);
+    letter-spacing: 0.60em;
+    padding-left: 0.60em;
+  }
+  body.compact-landscape #title-en {
+    margin-top: 6px;
+    margin-bottom: 8px;
+    font-size: 9px;
+    letter-spacing: 0.36em;
+  }
+  body.compact-landscape #opening-line {
+    font-size: clamp(13px, 4.0dvh, 18px);
+    line-height: 1.85;
+    letter-spacing: 0.14em;
+  }
+  body.compact-landscape #sub-layer {
+    bottom: calc(100dvh - var(--stage-y) - var(--stage-h) + max(10px, calc(var(--stage-h) * 0.042)));
+    padding: 0 calc(var(--stage-w) * 0.055);
+  }
+  body.compact-landscape #sub-text {
+    font-size: clamp(12px, 3.45dvh, 15.5px);
+    line-height: 1.56;
+    letter-spacing: 0.07em;
+  }
+  body.compact-landscape #next-dot { margin-top: 6px; }
+  body.compact-landscape #act-hint {
+    bottom: calc(100dvh - var(--stage-y) - var(--stage-h) + 12px);
+    font-size: 11.5px;
+    gap: 6px;
+  }
+  body.compact-landscape #t3d-hud {
+    bottom: 12px;
+    gap: 6px;
+  }
+
+  /* =========================================================================
+     8. ARCHIVAL END CURTAIN & FESTIVAL CAST SHEET
+     ========================================================================= */
+  #end-curtain {
+    position: fixed;
+    inset: 0;
+    background: #0a0a0a;
+    -webkit-font-smoothing: antialiased;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 2.6s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+    z-index: 25;
+  }
+  body.debug-color #end-curtain {
+    background: #06080b;
+  }
+  #end-curtain.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  #end-mark {
+    color: var(--ui-paper);
+    font-size: clamp(26px, 4.5vw, 40px);
+    letter-spacing: 0.72em;
+    padding-left: 0.72em;
+    opacity: 0;
+    transition: opacity 2.2s ease 1.1s;
+  }
+  #end-sub {
+    margin-top: 12px;
+    color: var(--ui-muted);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(10px, 1.6vw, 12px);
+    letter-spacing: 0.46em;
+    padding-left: 0.46em;
+    text-transform: uppercase;
+    opacity: 0;
+    transition: opacity 2.2s ease 1.6s;
+  }
+  #end-rule {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: clamp(110px, 24vw, 180px);
+    margin-top: clamp(22px, 4.2dvh, 36px);
+    opacity: 0;
+    transition: opacity 1.8s ease 2.9s;
+  }
+  #end-rule::before,
+  #end-rule::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--ui-paper);
+    opacity: 0.45;
+  }
+  #end-rule-dia {
+    width: 5px;
+    height: 5px;
+    border: 1px solid var(--ui-paper);
+    transform: rotate(45deg);
+    opacity: 0.65;
+  }
+  #end-cast {
+    margin-top: clamp(20px, 3.6dvh, 30px);
+    width: auto;
+    max-width: 90vw;
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    column-gap: clamp(20px, 4vw, 32px);
+    row-gap: clamp(10px, 1.9dvh, 14px);
+    align-items: baseline;
+  }
+  .cast-role {
+    text-align: right;
+    color: var(--ui-muted);
+    font-size: clamp(11px, 2.4vw, 13px);
+    letter-spacing: 0.28em;
+    white-space: nowrap;
+    opacity: 0;
+  }
+  .cast-name {
+    text-align: left;
+    color: var(--ui-paper);
+    font-size: clamp(11.5px, 2.6vw, 13.5px);
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+    opacity: 0;
+  }
+  .cast-r1 { transition: opacity 1.4s ease 3.3s; }
+  .cast-r2 { transition: opacity 1.4s ease 3.85s; }
+  .cast-r3 { transition: opacity 1.4s ease 4.4s; }
+  .cast-r4 { transition: opacity 1.4s ease 4.95s; }
+
+  #end-curtain.show #end-mark,
+  #end-curtain.show #end-sub,
+  #end-curtain.show #end-rule,
+  #end-curtain.show .cast-role,
+  #end-curtain.show .cast-name {
+    opacity: 1;
+  }
+  #end-curtain.instant,
+  #end-curtain.instant * {
+    transition: none !important;
+  }
+
+  /* =========================================================================
+     9. v2 OVERLAYS: POCKET-WATCH 1-BIT SWEEP, DATE CARD, 3D PINS, HOLD-B PILL
+     ========================================================================= */
+  #fx-watch {
+    position: fixed;
+    left: var(--stage-x);
+    top: var(--stage-y);
+    width: var(--stage-w);
+    height: var(--stage-h);
+    z-index: 28;
+    pointer-events: none;
+    display: none;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+  #fx-watch.active { display: block; }
+
+  #time-card {
+    position: fixed;
+    left: var(--stage-x);
+    top: var(--stage-y);
+    width: var(--stage-w);
+    height: var(--stage-h);
+    z-index: 27;
+    background: var(--ui-ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.42s ease;
+  }
+  #time-card.show { opacity: 1; }
+  #time-card-date {
+    color: var(--ui-paper);
+    font-size: clamp(16px, calc(var(--stage-w) * 0.020), 26px);
+    letter-spacing: 0.34em;
+    padding-left: 0.34em;
+  }
+  #time-card-rule {
+    width: clamp(90px, 18vw, 150px);
+    height: 1px;
+    background: var(--ui-paper);
+    opacity: 0.55;
+  }
+  #time-card-sub {
+    color: var(--ui-muted);
+    font-size: clamp(11px, calc(var(--stage-w) * 0.012), 14px);
+    letter-spacing: 0.42em;
+    padding-left: 0.42em;
+  }
+
+  /* 3D projected clickable hotspot diamonds + invisible true-ending zones */
+  #t3d-pins {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+  }
+  body.sub-open #t3d-pins,
+  body:has(#sub-text.show) #t3d-pins {
+    opacity: 0.12;
+    pointer-events: none !important;
+  }
+  .t3d-pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+  }
+  .t3d-pin-dia {
+    width: 9px;
+    height: 9px;
+    transform: rotate(45deg);
+    background: var(--ui-paper);
+    border: 1.5px solid var(--ui-ink);
+    box-shadow: 0 0 0 1px var(--ui-paper), 0 0 0 2.5px var(--ui-ink);
+    transition: transform 0.12s linear, background 0.12s linear;
+    animation: pin-pulse 1.6s infinite steps(2, end);
+  }
+  body.portrait .t3d-pin-dia {
+    width: 7.5px;
+    height: 7.5px;
+    border-width: 1px;
+    box-shadow: 0 0 0 1px var(--ui-paper), 0 0 0 2px var(--ui-ink);
+  }
+  .t3d-pin.seen .t3d-pin-dia {
+    width: 8px;
+    height: 8px;
+    opacity: 0.62;
+    animation: none;
+    border-color: var(--ui-muted);
+  }
+  .t3d-pin:hover .t3d-pin-dia,
+  .t3d-pin:active .t3d-pin-dia {
+    background: var(--ui-paper);
+    transform: rotate(45deg) scale(1.22);
+    opacity: 1;
+  }
+  .t3d-pin-lbl {
+    position: absolute;
+    bottom: calc(100% + 2px);
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    color: var(--ui-paper);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    padding: 2px 6px;
+    background: var(--ui-ink);
+    border: 1px solid var(--ui-paper);
+    box-shadow: 0 0 0 1px var(--ui-ink);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s linear;
+  }
+  .t3d-pin:hover .t3d-pin-lbl { opacity: 1; }
+  /* Unmarked hidden true-ending click areas: zero visible glow/label! */
+  .t3d-pin.secret { cursor: crosshair; }
+  .t3d-pin.secret .t3d-pin-dia,
+  .t3d-pin.secret .t3d-pin-lbl { display: none; }
+  @keyframes pin-pulse {
+    0%, 100% { background: var(--ui-ink); }
+    50% { background: var(--ui-paper); }
+  }
+
+  /* Discreet Obra Dinn "Exit 3D Inspection" keycap at top-left of 3D stage */
+  #t3d-exit {
+    appearance: none;
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    z-index: 6;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    background: var(--ui-ink);
+    color: var(--ui-paper);
+    border: 1px solid var(--ui-paper);
+    box-shadow: 0 0 0 2px var(--ui-ink), 0 0 0 3px var(--ui-paper);
+    padding: 5px 10px;
+    font-family: "Noto Serif SC", "Songti SC", serif;
+    font-size: 11.5px;
+    letter-spacing: 0.18em;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  #t3d-exit.show { display: inline-flex; }
+  #t3d-exit:hover, #t3d-exit:active { background: var(--ui-paper); color: var(--ui-ink); }
+  #t3d-exit .ek { font: 700 10px/1 Georgia, serif; letter-spacing: 0.06em; opacity: 0.8; }
+
+  /* Persistent discreet [Hold B] close-investigation pill (mouse/touch hold also works!) */
+  #hold-b-btn {
+    appearance: none;
+    position: fixed;
+    left: calc(var(--stage-x) + 12px);
+    top: calc(var(--stage-y) + 12px);
+    z-index: 19;
+    display: none;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 5px 9px 6px;
+    background: rgba(14, 14, 14, 0.88);
+    color: var(--ui-muted);
+    border: 1px solid rgba(230, 230, 230, 0.45);
+    box-shadow: 0 0 0 1px var(--ui-ink);
+    font-family: "Noto Serif SC", "Songti SC", serif;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    cursor: pointer;
+    pointer-events: auto;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: color 0.2s linear, border-color 0.2s linear;
+  }
+  #hold-b-btn.show { display: inline-flex; }
+  body.tableau3d-active #hold-b-btn,
+  body.cg-mode #hold-b-btn { display: none !important; }
+  #hold-b-btn.ready {
+    color: var(--ui-paper);
+    border-color: var(--ui-paper);
+    box-shadow: 0 0 0 2px var(--ui-ink), 0 0 0 3px var(--ui-paper);
+  }
+  #hold-b-btn.holding {
+    color: var(--ui-paper);
+    border-color: var(--ui-paper);
+  }
+  #hold-b-bar {
+    width: 100%;
+    height: 2px;
+    background: rgba(230, 230, 230, 0.20);
+    overflow: hidden;
+  }
+  #hold-b-fill {
+    width: 0%;
+    height: 100%;
+    background: var(--ui-paper);
+  }
+
+  /* Brief non-blocking edge toast (e.g. door leave note) */
+  #toast-line {
+    position: fixed;
+    left: calc(var(--stage-x) + var(--stage-w) * 0.5);
+    top: calc(var(--stage-y) + max(14px, calc(var(--stage-h) * 0.055)));
+    transform: translateX(-50%);
+    z-index: 21;
+    max-width: min(82vw, 560px);
+    padding: 6px 14px;
+    background: rgba(14, 14, 14, 0.90);
+    border: 1px solid rgba(230, 230, 230, 0.55);
+    box-shadow: 0 0 0 2px var(--ui-ink);
+    color: var(--ui-paper);
+    font-size: clamp(11.5px, calc(var(--stage-w) * 0.0125), 14px);
+    letter-spacing: 0.14em;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.24s ease;
+  }
+  #toast-line.show { opacity: 1; }
+
+  /* Archival ending route & secret seal under cast credits */
+  #end-stamp {
+    margin-top: clamp(24px, 4.2dvh, 36px);
+    padding: 5px 14px;
+    border: 1px solid rgba(230, 230, 230, 0.45);
+    color: var(--ui-muted);
+    font-size: clamp(10px, 2vw, 11.5px);
+    letter-spacing: 0.24em;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 1.6s ease 5.4s;
+  }
+  #end-stamp:empty { display: none; }
+  #end-curtain.show #end-stamp { opacity: 0.9; }
+
+  /* ---- Top-Right Notebook Icon Button (clickable + N key, clears Debug bar & 3D exit cleanly) ---- */
+  #nb-btn {
+    appearance: none;
+    position: fixed;
+    right: calc(var(--stage-x) + 12px);
+    top: calc(var(--stage-y) + 12px);
+    z-index: 22;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background: rgba(14, 15, 18, 0.90);
+    color: var(--ui-paper);
+    border: 1px solid rgba(230, 230, 230, 0.62);
+    box-shadow: 0 0 0 1px var(--ui-ink), 0 2px 6px rgba(0, 0, 0, 0.45);
+    font-family: "Noto Serif SC", "Songti SC", serif;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    pointer-events: auto;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease, top 0.18s ease;
+  }
+  #nb-btn.show { display: inline-flex; }
+  body.debug-open #nb-btn { top: calc(var(--stage-y) + 46px); }
+  body.tableau3d-active #nb-btn {
+    background: rgba(14, 14, 14, 0.94);
+    border-color: var(--ui-paper);
+    box-shadow: 0 0 0 1.5px var(--ui-ink);
+  }
+  #nb-btn:hover, #nb-btn:active {
+    background: var(--ui-paper);
+    color: var(--ui-ink);
+    border-color: var(--ui-paper);
+  }
+  #nb-btn svg {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 auto;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.7;
+    stroke-linecap: square;
+    stroke-linejoin: miter;
+  }
+  #nb-btn .nb-key {
+    font: 700 9.5px/1 Georgia, monospace;
+    padding: 2px 4px;
+    border: 1px solid currentColor;
+    opacity: 0.78;
+    letter-spacing: 0;
+  }
+  body.touch-device #nb-btn .nb-key,
+  body.portrait #nb-btn .nb-key { display: none; }
+  #nb-count {
+    font: 700 10px/1 monospace;
+    padding: 2px 5px;
+    background: var(--ui-paper);
+    color: var(--ui-ink);
+    min-width: 16px;
+    text-align: center;
+  }
+  #nb-btn:hover #nb-count { background: var(--ui-ink); color: var(--ui-paper); }
+  #nb-count:empty { display: none; }
+  #nb-btn.pulse {
+    animation: nb-flash 0.72s ease 2;
+  }
+  @keyframes nb-flash {
+    0%, 100% { border-color: rgba(230, 230, 230, 0.62); box-shadow: 0 0 0 1px var(--ui-ink); }
+    50% { border-color: #f4d28b; box-shadow: 0 0 0 2px #0e0e0e, 0 0 10px rgba(244, 210, 139, 0.7); }
+  }
+  body.tableau3d-active #nb-btn.pulse {
+    animation: nb-flash-bw 0.72s ease 2;
+  }
+  @keyframes nb-flash-bw {
+    0%, 100% { box-shadow: 0 0 0 1.5px var(--ui-ink); }
+    50% { box-shadow: 0 0 0 2px var(--ui-ink), 0 0 0 4px var(--ui-paper); }
+  }
+
+  /* ---- 1990s Archival Loose-Leaf Evidence Notebook Modal (ZERO placeholders!) ---- */
+  #nb-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 42;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(10px, 2.8vw, 28px);
+    background: rgba(7, 8, 11, 0.84);
+    backdrop-filter: blur(2px);
+    pointer-events: auto;
+    touch-action: pan-y;
+  }
+  #nb-overlay.open { display: flex; }
+  #nb-book {
+    position: relative;
+    width: min(860px, 96vw);
+    height: min(610px, 88dvh);
+    display: flex;
+    flex-direction: column;
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 27px,
+        rgba(86, 98, 112, 0.14) 27px,
+        rgba(86, 98, 112, 0.14) 28px
+      ),
+      linear-gradient(90deg, #cfc5b0 0px, #e4dcc9 18px, #eae3d2 50%, #e1d9c6 100%);
+    color: #191815;
+    border: 2px solid #2b2722;
+    border-left: 14px solid #1d1b18;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72), inset 4px 0 10px rgba(0, 0, 0, 0.22);
+    font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+    overflow: hidden;
+  }
+  /* Subtle binder rivet dots on dark leather spine */
+  #nb-book::before {
+    content: "";
+    position: fixed;
+    display: none;
+  }
+  #nb-head {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px 10px;
+    border-bottom: 2px solid #2c2823;
+    background: rgba(214, 204, 182, 0.68);
+  }
+  #nb-title-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  #nb-title {
+    font-size: clamp(14px, 2.2vw, 18px);
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: #161411;
+    margin: 0;
+  }
+  #nb-sub {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: #554e44;
+  }
+  #nb-close {
+    appearance: none;
+    flex: 0 0 auto;
+    padding: 6px 12px;
+    background: #1d1b18;
+    color: #ece6d8;
+    border: 1px solid #1d1b18;
+    font-family: inherit;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+  }
+  #nb-close:hover, #nb-close:active { background: #7b1e21; border-color: #7b1e21; }
+  #nb-tabs {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 16px;
+    border-bottom: 1px dashed rgba(44, 40, 35, 0.35);
+    background: rgba(226, 218, 200, 0.55);
+  }
+  #nb-tabs:empty { display: none; }
+  .nb-tab {
+    appearance: none;
+    padding: 4px 10px;
+    background: rgba(255, 252, 245, 0.55);
+    color: #3d3831;
+    border: 1px solid rgba(44, 40, 35, 0.38);
+    font-family: inherit;
+    font-size: 11.5px;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+  }
+  .nb-tab.active {
+    background: #1d1b18;
+    color: #ece6d8;
+    border-color: #1d1b18;
+  }
+  #nb-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 14px 16px 20px;
+    touch-action: pan-y;
+  }
+  #nb-empty {
+    margin: clamp(48px, 12vh, 120px) auto 0;
+    max-width: 380px;
+    text-align: center;
+    color: #5c5449;
+    font-size: 13.5px;
+    line-height: 2;
+    letter-spacing: 0.12em;
+  }
+  .nb-group { margin-bottom: 18px; }
+  .nb-group-h {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: #3b352e;
+    padding: 0 0 4px 2px;
+    margin: 0 0 10px;
+    border-bottom: 1px solid rgba(44, 40, 35, 0.42);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .nb-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 640px) {
+    #nb-book { border-left-width: 8px; height: 90dvh; }
+    .nb-grid { grid-template-columns: 1fr; }
+  }
+  .nb-card {
+    background: rgba(248, 244, 234, 0.92);
+    border: 1px solid rgba(40, 36, 30, 0.36);
+    box-shadow: 2px 3px 0 rgba(28, 24, 20, 0.12);
+    padding: 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .nb-photo-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #101216;
+    border: 1px solid #2b2722;
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+  /* Tiny archival corner tape accent */
+  .nb-photo-wrap::after {
+    content: "";
+    position: absolute;
+    top: -3px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-1.5deg);
+    width: 34px;
+    height: 8px;
+    background: rgba(212, 198, 164, 0.68);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+    pointer-events: none;
+  }
+  .nb-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .nb-photo.px { image-rendering: pixelated; image-rendering: crisp-edges; }
+  .nb-card-hd {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .nb-card-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #161411;
+  }
+  .nb-quotes {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12px;
+    line-height: 1.65;
+    color: #26231f;
+    letter-spacing: 0.04em;
+  }
+  .nb-quotes p {
+    margin: 0;
+    padding-left: 7px;
+    border-left: 2px solid rgba(48, 44, 38, 0.28);
+  }
+
+  /* Zoomed photo lightbox inside notebook */
+  #nb-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 48;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 18px;
+    background: rgba(5, 6, 8, 0.92);
+    cursor: zoom-out;
+    pointer-events: auto;
+  }
+  #nb-lightbox.open { display: flex; }
+  #nb-lightbox img {
+    max-width: min(92vw, 760px);
+    max-height: 76dvh;
+    border: 3px solid #eae3d2;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.8);
+  }
+  #nb-lightbox img.px { image-rendering: pixelated; image-rendering: crisp-edges; }
+  #nb-lightbox-cap {
+    color: #e4ded0;
+    font-family: "Noto Serif SC", "Songti SC", serif;
+    font-size: 12.5px;
+    letter-spacing: 0.14em;
+    text-align: center;
+  }
+
+  /* ---- Pre-Load Photosensitive Epilepsy & Content Warning Screen ---- */
+  #warn-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(16px, 4vw, 36px);
+    background: #08090c;
+    color: #e2e4e8;
+    font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+    pointer-events: auto;
+    opacity: 1;
+    transition: opacity 0.45s ease;
+  }
+  #warn-screen.hide {
+    opacity: 0;
+    pointer-events: none;
+  }
+  #warn-screen.gone { display: none; }
+  #warn-card {
+    width: min(560px, 92vw);
+    border-top: 1px solid rgba(226, 228, 232, 0.42);
+    border-bottom: 1px solid rgba(226, 228, 232, 0.42);
+    padding: clamp(20px, 4dvh, 36px) clamp(14px, 3vw, 28px);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(14px, 2.6dvh, 22px);
+    text-align: left;
+  }
+  .warn-kicker {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: clamp(11px, 1.9vw, 12.5px);
+    letter-spacing: 0.28em;
+    color: #d05054;
+    font-weight: 700;
+  }
+  .warn-kicker::before {
+    content: "!";
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid #d05054;
+    font: 700 12px/1 Georgia, serif;
+    letter-spacing: 0;
+    flex: 0 0 auto;
+  }
+  .warn-block h2 {
+    margin: 0 0 6px;
+    font-size: clamp(13.5px, 2.5vw, 15.5px);
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: #f0f2f5;
+  }
+  .warn-block p {
+    margin: 0;
+    font-size: clamp(12px, 2.2vw, 13.5px);
+    line-height: 1.85;
+    letter-spacing: 0.06em;
+    color: #b8bec7;
+  }
+  .warn-block strong {
+    color: #eceef2;
+    font-weight: 700;
+  }
+  .warn-divider {
+    height: 1px;
+    background: rgba(226, 228, 232, 0.16);
+  }
+  #warn-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 6px;
+  }
+  #warn-status {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: #7c848f;
+  }
+  #warn-ack {
+    appearance: none;
+    padding: 8px 18px;
+    background: transparent;
+    color: #f0f2f5;
+    border: 1px solid rgba(240, 242, 245, 0.72);
+    font-family: inherit;
+    font-size: clamp(12px, 2.2vw, 13px);
+    letter-spacing: 0.18em;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  }
+  #warn-ack:hover, #warn-ack:active {
+    background: #f0f2f5;
+    color: #08090c;
+    border-color: #f0f2f5;
+  }
+  #warn-ack:disabled {
+    opacity: 0.45;
+    cursor: wait;
+  }
+
+  #err {
+    position: fixed;
+    left: 8px;
+    bottom: 8px;
+    color: #d86c6c;
+    font: 12px/1.4 monospace;
+    white-space: pre-wrap;
+    z-index: 30;
+  }
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="送终 The Last Trade"></canvas>
+<canvas id="view3d" width="1280" height="720" aria-label="现场显影 3D 时停空间"></canvas>
+<div id="stage-frame"></div>
+<div id="letterbox-top" class="letterbox"></div>
+<div id="letterbox-bot" class="letterbox"></div>
+<div id="fx-vignette"></div>
+<div id="fx-corpse-pulse"></div>
+<div id="fx-flash"></div>
+<div id="scene-veil"></div>
+<div id="fx-red-strobe"></div>
+<canvas id="fx-watch" width="480" height="270" aria-hidden="true"></canvas>
+<div id="time-card" aria-hidden="true">
+  <div id="time-card-date">199X年 11月27日</div>
+  <div id="time-card-rule"></div>
+  <div id="time-card-sub">清晨 06:40 · 百汇巷</div>
+</div>
+<div id="t3d-stage">
+  <div id="t3d-pins"></div>
+  <button id="t3d-exit" type="button" aria-label="退出 3D 检视"><span class="ek">ESC</span><span>退出检视</span></button>
+  <div id="t3d-hud">
+    <div id="t3d-controls">
+      <button id="t3d-left" class="od-key t3d-btn" type="button" aria-label="向左旋转"><span class="od-desk-lbl">A</span><span class="od-touch-lbl">‹</span></button>
+      <button id="t3d-right" class="od-key t3d-btn t3d-btn-dir" type="button" aria-label="向右旋转"><span class="od-desk-lbl">D</span><span class="od-touch-lbl">›</span></button>
+    </div>
+    <div id="t3d-hint" class="od-verb">拖拽环视 · 点按检视</div>
+  </div>
+  <button id="t3d-reticle" type="button" aria-label="检视擦刀血痕">
+    <span class="od-key od-key-wide"><span class="od-desk-lbl">Space</span><span class="od-touch-lbl">点按</span></span>
+    <span class="od-verb ret-lbl">擦刀血痕</span>
+  </button>
+</div>
+
+<button id="hold-b-btn" type="button" aria-label="长按 B 结束勘查">
+  <span id="hold-b-txt">长按 B 结束勘查</span>
+  <span id="hold-b-bar"><span id="hold-b-fill"></span></span>
+</button>
+<button id="nb-btn" type="button" aria-label="打开勘查笔记本（快捷键 N）" title="勘查笔记本 (N)">
+  <svg viewBox="0 0 20 20" aria-hidden="true">
+    <rect x="4" y="2.5" width="13" height="15"/>
+    <line x1="7" y1="2.5" x2="7" y2="17.5"/>
+    <line x1="2.5" y1="6" x2="5" y2="6"/>
+    <line x1="2.5" y1="10" x2="5" y2="10"/>
+    <line x1="2.5" y1="14" x2="5" y2="14"/>
+    <line x1="9.5" y1="7" x2="14.5" y2="7"/>
+    <line x1="9.5" y1="10.5" x2="14.5" y2="10.5"/>
+    <line x1="9.5" y1="14" x2="13" y2="14"/>
+  </svg>
+  <span class="nb-lbl">笔记</span>
+  <span class="nb-key">N</span>
+  <span id="nb-count"></span>
+</button>
+<div id="toast-line"></div>
+
+<div id="nb-overlay" role="dialog" aria-modal="true" aria-labelledby="nb-title">
+  <div id="nb-book">
+    <div id="nb-head">
+      <div id="nb-title-wrap">
+        <h2 id="nb-title">现场勘查笔记 · 百汇巷案</h2>
+        <div id="nb-sub">199X年 11月27日 · 随身活页记录</div>
+      </div>
+      <button id="nb-close" type="button" aria-label="合上笔记本">合上 [N / ESC]</button>
+    </div>
+    <div id="nb-tabs" role="tablist" aria-label="按地点筛选线索"></div>
+    <div id="nb-body"></div>
+  </div>
+</div>
+<div id="nb-lightbox" aria-hidden="true">
+  <img id="nb-lightbox-img" alt="现场证据照片放大预览"/>
+  <div id="nb-lightbox-cap"></div>
+</div>
+
+<div id="warn-screen" role="dialog" aria-modal="true" aria-label="游玩前安全与内容警告">
+  <div id="warn-card">
+    <div class="warn-kicker">注意事项 · 游玩前必读</div>
+    <div class="warn-block">
+      <h2>光敏性癫痫警告</h2>
+      <p>本作包含<strong>高对比度黑白闪烁、红蓝交替扫光及瞬间强光/红光刺激</strong>。极少数人在接触特定视觉闪烁或图案时可能诱发光敏性癫痫发作。如您或家人曾有相关病史，或游玩中感到头晕、目眩、恶心，请立即停止观看。</p>
+    </div>
+    <div class="warn-divider"></div>
+    <div class="warn-block">
+      <h2>内容与题材提示 · 慎看</h2>
+      <p>本作涉及<strong>沉重现实命题</strong>，包含<strong>较露骨的现场与尸体描写</strong>、<strong>悬疑刑侦剧情</strong>及<strong>少量恐怖与令人不适元素</strong>。请确认自身状态适宜后谨慎进入。本故事与人物纯属虚构。</p>
+    </div>
+    <div id="warn-foot">
+      <span id="warn-status">正在载入现场档案……</span>
+      <button id="warn-ack" type="button">我已知晓，继续</button>
+    </div>
+  </div>
+</div>
+
+<div id="title-screen">
+  <div id="title-head">
+    <div class="title-rule"><span class="title-rule-dia"></span></div>
+    <div id="title-cn">送终</div>
+    <div id="title-en">The Last Trade</div>
+    <div id="title-rule-bot"></div>
+  </div>
+  <div id="title-pulse">
+    <span class="od-key od-key-wide"><span class="od-desk-lbl">Space</span><span class="od-touch-lbl">点按</span></span>
+    <span class="od-verb">开始</span>
+  </div>
+</div>
+
+<div id="opening-stage">
+  <div id="opening-line"></div>
+</div>
+
+<div id="sub-layer">
+  <div id="sub-text"></div>
+  <div id="next-dot"></div>
+</div>
+<div id="act-hint"></div>
+
+<div id="end-curtain">
+  <div id="end-mark">送终</div>
+  <div id="end-sub">The Last Trade</div>
+  <div id="end-rule"><span id="end-rule-dia"></span></div>
+  <div id="end-cast">
+    <div class="cast-role cast-r1">主创</div>
+    <div class="cast-name cast-r1">Tco3-</div>
+    <div class="cast-role cast-r2">剧本</div>
+    <div class="cast-name cast-r2">Tco3-</div>
+    <div class="cast-role cast-r3">图像参考</div>
+    <div class="cast-name cast-r3">nanobanana2.1</div>
+    <div class="cast-role cast-r4">协助开发</div>
+    <div class="cast-name cast-r4">不愿透露姓名的哈基氖</div>
+  </div>
+  <div id="end-stamp"></div>
+</div>
+
+<div id="debug-bar" role="toolbar" aria-label="渲染管线调试">
+  <span class="dbg-tag">PIPE</span>
+  <button type="button" data-dbg="color">全彩</button>
+  <button type="button" data-dbg="mono">黑白</button>
+  <button type="button" data-dbg="lit">光照</button>
+  <button type="button" data-dbg="ssao">SSAO</button>
+  <button type="button" data-dbg="normals">法线</button>
+  <button type="button" data-dbg="depth">深度</button>
+  <button type="button" data-dbg="edges">描边</button>
+  <button type="button" data-dbg="accent">专色</button>
+  <button type="button" data-dbg="close" title="退出调试 (F9)">×</button>
+</div>
+<pre id="err"></pre>
+<script>
+  addEventListener('error', (e) => { document.getElementById('err').textContent = String(e.message || e); });
+  addEventListener('unhandledrejection', (e) => { document.getElementById('err').textContent = String(e.reason && e.reason.stack || e.reason); });
+</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

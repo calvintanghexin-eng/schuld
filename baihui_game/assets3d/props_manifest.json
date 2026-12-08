@@ -1,0 +1,841 @@
+{
+  "custom": [
+    {
+      "id": "prop_whetstone",
+      "tris": 972,
+      "raw_kb": 23.9,
+      "size_three": [
+        0.2615,
+        0.089,
+        0.1149
+      ],
+      "mats": [
+        "mat_stone",
+        "mat_wound",
+        "mat_stain"
+      ],
+      "license": "CC0-1.0 (Original project creation)",
+      "draco_kb": 6.7
+    },
+    {
+      "id": "prop_towel_folded",
+      "tris": 2484,
+      "raw_kb": 55.0,
+      "size_three": [
+        0.2967,
+        0.0421,
+        0.2523
+      ],
+      "mats": [
+        "mat_fabric"
+      ],
+      "license": "CC0-1.0 (Original project creation)",
+      "draco_kb": 5.9
+    },
+    {
+      "id": "prop_barber_mirror",
+      "tris": 764,
+      "raw_kb": 45.0,
+      "size_three": [
+        0.8,
+        0.9777,
+        0.162
+      ],
+      "mats": [
+        "mat_wood",
+        "mat_wood_dark",
+        "mat_mirror",
+        "mat_metal"
+      ],
+      "license": "CC0-1.0 (Original project creation)",
+      "draco_kb": 5.6
+    },
+    {
+      "id": "prop_barber_pole",
+      "tris": 2892,
+      "raw_kb": 76.9,
+      "size_three": [
+        0.152,
+        0.62,
+        0.2285
+      ],
+      "mats": [
+        "mat_ceramic",
+        "mat_accent_red",
+        "mat_accent_blue",
+        "mat_metal",
+        "mat_metal_dark"
+      ],
+      "license": "CC0-1.0 (Original project creation)",
+      "draco_kb": 14.2
+    },
+    {
+      "id": "prop_clipper_manual",
+      "tris": 788,
+      "raw_kb": 39.5,
+      "size_three": [
+        0.1021,
+        0.0305,
+        0.1691
+      ],
+      "mats": [
+        "mat_blade",
+        "mat_metal",
+        "mat_metal_dark"
+      ],
+      "license": "CC0-1.0 (Original project creation)",
+      "draco_kb": 5.7
+    },
+    {
+      "id": "prop_clipper_electric",
+      "tris": 848,
+      "raw_kb": 31.5,
+      "size_three": [
+        0.1399,
+        0.0461,
+        0.2757
+      ],
+      "mats": [
+        "mat_dark_plastic",
+        "mat_blade",
+        "mat_metal"
+      ],
+      "license": "CC0-1.0 (Original project creation)",
+      "draco_kb": 6.1
+    },
+    {
+      "id": "prop_razor_rack",
+      "tris": 2036,
+      "raw_kb": 92.6,
+      "size_three": [
+        0.24,
+        0.158,
+        0.063
+      ],
+      "mats": [
+        "mat_wood",
+        "mat_wood_dark",
+        "mat_horn",
+        "mat_blade",
+        "mat_metal"
+      ],
+      "license": "CC0-1.0 (Original project creation)",
+      "draco_kb": 11.3
+    },
+    {
+      "id": "prop_shaving_set",
+      "tris": 808,
+      "raw_kb": 31.7,
+      "size_three": [
+        0.1985,
+        0.1048,
+        0.1818
+      ],
+      "mats": [
+        "mat_metal",
+        "mat_foam",
+        "mat_dark_plastic"
+      ],
+      "license": "CC0-1.0 (Original project creation)",
+      "draco_kb": 5.6
+    },
+    {
+      "id": "prop_razor_open",
+      "tris": 356,
+      "raw_kb": 16.3,
+      "size_three": [
+        0.2227,
+        0.013,
+        0.0905
+      ],
+      "mats": [
+        "mat_horn",
+        "mat_blade",
+        "mat_metal",
+        "mat_wound"
+      ],
+      "license": "CC0-1.0 (Original project creation)",
+      "draco_kb": 5.1
+    },
+    {
+      "id": "prop_razor_closed",
+      "tris": 344,
+      "raw_kb": 15.0,
+      "size_three": [
+        0.1576,
+        0.013,
+        0.037
+      ],
+      "mats": [
+        "mat_horn",
+        "mat_blade",
+        "mat_metal"
+      ],
+      "license": "CC0-1.0 (Original project creation)",
+      "draco_kb": 4.2
+    },
+    {
+      "id": "prop_cleaver_wrapped_a",
+      "tris": 874,
+      "raw_kb": 64.0,
+      "size_three": [
+        0.1024,
+        0.37,
+        0.0333
+      ],
+      "mats": [
+        "mat_blade",
+        "mat_tag",
+        "mat_wood",
+        "mat_metal_dark",
+        "mat_paper",
+        "mat_twine"
+      ],
+      "license": "CC0-1.0 (Original project creation)",
+      "draco_kb": 10.8
+    },
+    {
+      "id": "prop_cleaver_wrapped_b",
+      "tris": 874,
+      "raw_kb": 64.0,
+      "size_three": [
+        0.1114,
+        0.394,
+        0.0333
+      ],
+      "mats": [
+        "mat_blade",
+        "mat_tag",
+        "mat_wood",
+        "mat_metal_dark",
+        "mat_paper",
+        "mat_twine"
+      ],
+      "license": "CC0-1.0 (Original project creation)",
+      "draco_kb": 10.7
+    },
+    {
+      "id": "prop_cleaver_wrapped_c",
+      "tris": 874,
+      "raw_kb": 64.0,
+      "size_three": [
+        0.1203,
+        0.386,
+        0.0333
+      ],
+      "mats": [
+        "mat_blade",
+        "mat_tag",
+        "mat_wood",
+        "mat_metal_dark",
+        "mat_paper",
+        "mat_twine"
+      ],
+      "license": "CC0-1.0 (Original project creation)",
+      "draco_kb": 10.7
+    },
+    {
+      "id": "prop_cleaver_bare",
+      "tris": 160,
+      "raw_kb": 8.4,
+      "size_three": [
+        0.3155,
+        0.0336,
+        0.096
+      ],
+      "mats": [
+        "mat_blade",
+        "mat_wood",
+        "mat_metal_dark"
+      ],
+      "license": "CC0-1.0 (Original project creation)",
+      "draco_kb": 3.5
+    },
+    {
+      "id": "prop_cleaver_rail",
+      "tris": 724,
+      "raw_kb": 37.0,
+      "size_three": [
+        2.08,
+        0.072,
+        0.0748
+      ],
+      "mats": [
+        "mat_wood_dark",
+        "mat_metal"
+      ],
+      "license": "CC0-1.0 (Original project creation)",
+      "draco_kb": 4.4
+    },
+    {
+      "id": "prop_sharpen_slot_board",
+      "tris": 320,
+      "raw_kb": 20.0,
+      "size_three": [
+        0.82,
+        0.086,
+        0.18
+      ],
+      "mats": [
+        "mat_wood",
+        "mat_wood_dark"
+      ],
+      "license": "CC0-1.0 (Original project creation)",
+      "draco_kb": 3.1
+    },
+    {
+      "id": "prop_coal_stove",
+      "tris": 1638,
+      "raw_kb": 54.0,
+      "size_three": [
+        0.2844,
+        0.393,
+        0.2974
+      ],
+      "mats": [
+        "mat_metal_dark",
+        "mat_metal",
+        "mat_ash",
+        "mat_ember"
+      ],
+      "license": "CC0-1.0 (Original project creation)",
+      "draco_kb": 9.8
+    },
+    {
+      "id": "prop_spittoon",
+      "tris": 928,
+      "raw_kb": 26.3,
+      "size_three": [
+        0.245,
+        0.208,
+        0.245
+      ],
+      "mats": [
+        "mat_ceramic",
+        "mat_stain",
+        "mat_metal_dark"
+      ],
+      "license": "CC0-1.0 (Original project creation)",
+      "draco_kb": 6.2
+    },
+    {
+      "id": "prop_briquette_a",
+      "tris": 624,
+      "raw_kb": 22.8,
+      "size_three": [
+        0.1227,
+        0.094,
+        0.1239
+      ],
+      "mats": [
+        "mat_coal"
+      ],
+      "license": "CC0-1.0 (Original project creation)",
+      "draco_kb": 3.1
+    },
+    {
+      "id": "prop_briquette_b",
+      "tris": 620,
+      "raw_kb": 22.4,
+      "size_three": [
+        0.1241,
+        0.094,
+        0.1239
+      ],
+      "mats": [
+        "mat_coal"
+      ],
+      "license": "CC0-1.0 (Original project creation)",
+      "draco_kb": 3.7
+    },
+    {
+      "id": "prop_briquette_c",
+      "tris": 624,
+      "raw_kb": 22.6,
+      "size_three": [
+        0.1185,
+        0.094,
+        0.122
+      ],
+      "mats": [
+        "mat_ash"
+      ],
+      "license": "CC0-1.0 (Original project creation)",
+      "draco_kb": 3.6
+    },
+    {
+      "id": "prop_iron_scale",
+      "tris": 2512,
+      "raw_kb": 79.3,
+      "size_three": [
+        0.332,
+        0.5767,
+        0.333
+      ],
+      "mats": [
+        "mat_metal",
+        "mat_metal_dark"
+      ],
+      "license": "CC0-1.0 (Original project creation)",
+      "draco_kb": 11.6
+    },
+    {
+      "id": "prop_coal_tongs",
+      "tris": 576,
+      "raw_kb": 22.1,
+      "size_three": [
+        0.183,
+        0.5694,
+        0.0668
+      ],
+      "mats": [
+        "mat_metal_dark",
+        "mat_metal"
+      ],
+      "license": "CC0-1.0 (Original project creation)",
+      "draco_kb": 4.4
+    },
+    {
+      "id": "prop_sealed_window",
+      "tris": 416,
+      "raw_kb": 25.9,
+      "size_three": [
+        1.02,
+        1.12,
+        0.095
+      ],
+      "mats": [
+        "mat_wood_dark",
+        "mat_glass",
+        "mat_paper"
+      ],
+      "license": "CC0-1.0 (Original project creation)",
+      "draco_kb": 4.2
+    },
+    {
+      "id": "prop_enamel_mug",
+      "tris": 542,
+      "raw_kb": 18.4,
+      "size_three": [
+        0.1367,
+        0.1011,
+        0.1032
+      ],
+      "mats": [
+        "mat_ceramic",
+        "mat_metal_dark"
+      ],
+      "license": "CC0-1.0 (Original project creation)",
+      "draco_kb": 4.1
+    },
+    {
+      "id": "prop_cash_ledger",
+      "tris": 284,
+      "raw_kb": 19.4,
+      "size_three": [
+        0.3991,
+        0.064,
+        0.2841
+      ],
+      "mats": [
+        "mat_paper",
+        "mat_wood_dark",
+        "mat_metal_dark",
+        "mat_wood"
+      ],
+      "license": "CC0-1.0 (Original project creation)",
+      "draco_kb": 4.8
+    }
+  ],
+  "external": [
+    {
+      "id": "cc0_barber_chair",
+      "tris": 3400,
+      "raw_kb": 187.0,
+      "size_three": [
+        0.569,
+        1.12,
+        0.9985
+      ],
+      "mats": [
+        "mat_metal",
+        "mat_leather"
+      ],
+      "source": "Poly Haven:BarberShopChair_01",
+      "license": "CC0-1.0",
+      "draco_kb": 22.8
+    },
+    {
+      "id": "cc0_barber_cabinet",
+      "tris": 1800,
+      "raw_kb": 55.7,
+      "size_three": [
+        0.92,
+        0.9102,
+        0.4749
+      ],
+      "mats": [
+        "mat_wood"
+      ],
+      "source": "Poly Haven:painted_wooden_cabinet",
+      "license": "CC0-1.0",
+      "draco_kb": 9.1
+    },
+    {
+      "id": "cc0_barber_drawer",
+      "tris": 2000,
+      "raw_kb": 79.4,
+      "size_three": [
+        0.7784,
+        0.4964,
+        0.4578
+      ],
+      "mats": [
+        "mat_wood_dark"
+      ],
+      "source": "Poly Haven:vintage_wooden_drawer_01",
+      "license": "CC0-1.0",
+      "draco_kb": 16.8
+    },
+    {
+      "id": "cc0_sink",
+      "tris": 2199,
+      "raw_kb": 76.9,
+      "size_three": [
+        0.5348,
+        0.8516,
+        0.3634
+      ],
+      "mats": [
+        "mat_ceramic"
+      ],
+      "source": "Mint.gg:pedestal-bathroom-sink",
+      "license": "CC0-1.0",
+      "draco_kb": 16.3
+    },
+    {
+      "id": "cc0_towel_stack",
+      "tris": 1493,
+      "raw_kb": 57.1,
+      "size_three": [
+        0.2917,
+        0.1034,
+        0.3002
+      ],
+      "mats": [
+        "mat_fabric"
+      ],
+      "source": "Mint.gg:folded-bath-towel",
+      "license": "CC0-1.0",
+      "draco_kb": 13.1
+    },
+    {
+      "id": "cc0_scissors",
+      "tris": 1550,
+      "raw_kb": 68.6,
+      "size_three": [
+        0.0791,
+        0.1909,
+        0.079
+      ],
+      "mats": [
+        "mat_blade"
+      ],
+      "source": "Mint.gg:scissors",
+      "license": "CC0-1.0",
+      "draco_kb": 14.8
+    },
+    {
+      "id": "cc0_shave_brush",
+      "tris": 1570,
+      "raw_kb": 55.3,
+      "size_three": [
+        0.0558,
+        0.115,
+        0.0554
+      ],
+      "mats": [
+        "mat_wood"
+      ],
+      "source": "Mint.gg:wooden-shaving-brush",
+      "license": "CC0-1.0",
+      "draco_kb": 13.3
+    },
+    {
+      "id": "cc0_soap_dish",
+      "tris": 1552,
+      "raw_kb": 55.6,
+      "size_three": [
+        0.1304,
+        0.0259,
+        0.1298
+      ],
+      "mats": [
+        "mat_ceramic"
+      ],
+      "source": "Mint.gg:ceramic-soap-dish",
+      "license": "CC0-1.0",
+      "draco_kb": 12.7
+    },
+    {
+      "id": "cc0_chinese_stool",
+      "tris": 1090,
+      "raw_kb": 33.6,
+      "size_three": [
+        0.342,
+        0.36,
+        0.2891
+      ],
+      "mats": [
+        "mat_wood_dark"
+      ],
+      "source": "Poly Haven:chinese_stool",
+      "license": "CC0-1.0",
+      "draco_kb": 5.8
+    },
+    {
+      "id": "cc0_wood_stool",
+      "tris": 2000,
+      "raw_kb": 53.3,
+      "size_three": [
+        0.4598,
+        0.3158,
+        0.3185
+      ],
+      "mats": [
+        "mat_wood"
+      ],
+      "source": "Poly Haven:wooden_stool_02",
+      "license": "CC0-1.0",
+      "draco_kb": 12.0
+    },
+    {
+      "id": "cc0_water_basin",
+      "tris": 2199,
+      "raw_kb": 95.9,
+      "size_three": [
+        0.4184,
+        0.2392,
+        0.4188
+      ],
+      "mats": [
+        "mat_wood",
+        "mat_metal_dark"
+      ],
+      "source": "Poly Haven:wooden_bucket_02",
+      "license": "CC0-1.0",
+      "draco_kb": 20.7
+    },
+    {
+      "id": "cc0_wood_bench",
+      "tris": 630,
+      "raw_kb": 20.7,
+      "size_three": [
+        1.22,
+        0.9313,
+        0.52
+      ],
+      "mats": [
+        "mat_wood"
+      ],
+      "source": "Poly Haven:painted_wooden_bench",
+      "license": "CC0-1.0",
+      "draco_kb": 3.8
+    },
+    {
+      "id": "cc0_ceramic_pot",
+      "tris": 1200,
+      "raw_kb": 31.0,
+      "size_three": [
+        0.3,
+        0.1699,
+        0.2288
+      ],
+      "mats": [
+        "mat_stone"
+      ],
+      "source": "Poly Haven:ceramic_pot",
+      "license": "CC0-1.0",
+      "draco_kb": 7.1
+    },
+    {
+      "id": "cc0_oil_tin",
+      "tris": 1100,
+      "raw_kb": 31.7,
+      "size_three": [
+        0.1226,
+        0.22,
+        0.1646
+      ],
+      "mats": [
+        "mat_metal"
+      ],
+      "source": "Poly Haven:oil_tin",
+      "license": "CC0-1.0",
+      "draco_kb": 7.3
+    },
+    {
+      "id": "cc0_bench_vice",
+      "tris": 1799,
+      "raw_kb": 57.7,
+      "size_three": [
+        0.1419,
+        0.2017,
+        0.28
+      ],
+      "mats": [
+        "mat_metal_dark",
+        "mat_metal"
+      ],
+      "source": "Poly Haven:bench_vice_01",
+      "license": "CC0-1.0",
+      "draco_kb": 12.4
+    },
+    {
+      "id": "cc0_hacksaw",
+      "tris": 1500,
+      "raw_kb": 60.9,
+      "size_three": [
+        0.4402,
+        0.0969,
+        0.0295
+      ],
+      "mats": [
+        "mat_metal_dark"
+      ],
+      "source": "Poly Haven:rusted_hacksaw",
+      "license": "CC0-1.0",
+      "draco_kb": 11.2
+    },
+    {
+      "id": "cc0_crate_01",
+      "tris": 1800,
+      "raw_kb": 66.7,
+      "size_three": [
+        0.7759,
+        0.3293,
+        0.3864
+      ],
+      "mats": [
+        "mat_wood"
+      ],
+      "source": "Poly Haven:wooden_crate_01",
+      "license": "CC0-1.0",
+      "draco_kb": 13.7
+    },
+    {
+      "id": "cc0_crate_02",
+      "tris": 1600,
+      "raw_kb": 54.7,
+      "size_three": [
+        0.2903,
+        0.2547,
+        0.6394
+      ],
+      "mats": [
+        "mat_wood_dark"
+      ],
+      "source": "Poly Haven:wooden_crate_02",
+      "license": "CC0-1.0",
+      "draco_kb": 11.5
+    },
+    {
+      "id": "cc0_wood_table",
+      "tris": 196,
+      "raw_kb": 9.1,
+      "size_three": [
+        1.18,
+        0.8317,
+        0.7344
+      ],
+      "mats": [
+        "mat_wood"
+      ],
+      "source": "Poly Haven:wooden_table_02",
+      "license": "CC0-1.0",
+      "draco_kb": 2.2
+    },
+    {
+      "id": "cc0_lightbulb",
+      "tris": 1200,
+      "raw_kb": 41.0,
+      "size_three": [
+        0.0778,
+        0.13,
+        0.0778
+      ],
+      "mats": [
+        "mat_ember"
+      ],
+      "source": "Poly Haven:lightbulb_01",
+      "license": "CC0-1.0",
+      "draco_kb": 8.0
+    },
+    {
+      "id": "cc0_light_socket",
+      "tris": 1400,
+      "raw_kb": 62.1,
+      "size_three": [
+        0.0932,
+        0.1402,
+        0.0932
+      ],
+      "mats": [
+        "mat_metal"
+      ],
+      "source": "Poly Haven:pull_chain_light_socket",
+      "license": "CC0-1.0",
+      "draco_kb": 11.1
+    },
+    {
+      "id": "cc0_spade",
+      "tris": 1800,
+      "raw_kb": 47.5,
+      "size_three": [
+        0.1654,
+        1.0801,
+        0.0449
+      ],
+      "mats": [
+        "mat_wood",
+        "mat_metal_dark"
+      ],
+      "source": "Poly Haven:rusted_spade_01",
+      "license": "CC0-1.0",
+      "draco_kb": 11.1
+    },
+    {
+      "id": "cc0_broom",
+      "tris": 1800,
+      "raw_kb": 108.8,
+      "size_three": [
+        0.4293,
+        1.2809,
+        0.0991
+      ],
+      "mats": [
+        "mat_twine",
+        "mat_wood"
+      ],
+      "source": "Poly Haven:wooden_broom",
+      "license": "CC0-1.0",
+      "draco_kb": 23.3
+    },
+    {
+      "id": "cc0_trash_can",
+      "tris": 1999,
+      "raw_kb": 74.5,
+      "size_three": [
+        0.6589,
+        0.3365,
+        0.2083
+      ],
+      "mats": [
+        "mat_metal"
+      ],
+      "source": "Poly Haven:metal_trash_can",
+      "license": "CC0-1.0",
+      "draco_kb": 15.3
+    }
+  ]
+}
