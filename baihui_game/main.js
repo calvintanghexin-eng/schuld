@@ -190,8 +190,11 @@ const PREWARM_ORDER = [
   'scene:trash', 'cg:cg_trash_slop',
 ];
 let prewarmIdx = 0;
-function schedulePrewarm() {
+let prewarmScheduled = false;
+function schedulePrewarm(isContinuation = false) {
   if (PREVIEW_ID || prewarmIdx >= PREWARM_ORDER.length) return;
+  if (!isContinuation && prewarmScheduled) return;
+  prewarmScheduled = true;
   const runNext = () => {
     while (prewarmIdx < PREWARM_ORDER.length) {
       const item = PREWARM_ORDER[prewarmIdx++];
@@ -202,7 +205,7 @@ function schedulePrewarm() {
       else getCgBaked(id);
       break;
     }
-    schedulePrewarm();
+    schedulePrewarm(true);
   };
   const ric = /** @type {any} */ (window).requestIdleCallback;
   if (typeof ric === 'function') setTimeout(() => ric(runNext, { timeout: 1200 }), 260);
@@ -256,6 +259,7 @@ function dismissWarningScreen() {
     warnScreenEl.classList.add('hide');
     setTimeout(() => { warnScreenEl.classList.add('gone'); }, 480);
   }
+  schedulePrewarm();
 }
 warnAckBtn?.addEventListener('click', (e) => {
   e.stopPropagation();
@@ -622,6 +626,13 @@ nbLightboxEl?.addEventListener('pointerdown', (e) => {
 const sound = createSoundscape();
 /** @type {any} */
 let appRef = null;
+/** @type {any} */
+let ctrlRef = null;
+function syncCameraForView() {
+  if (!ctrlRef) return;
+  ctrlRef.camera.x = (G.activeCg && CG_DEFS[G.activeCg]) ? 0 : Math.round(G.camX);
+  ctrlRef.camera.y = 0;
+}
 const typewriter = createTypewriterController(sound);
 const stageUI = createStageUI({
   canvas,
@@ -1204,6 +1215,7 @@ function applyVisualTarget(cgId) {
   syncNotebookButton();
   const prevCg = G.activeCg;
   G.activeCg = cgId || null;
+  syncCameraForView();
   const isCorpseCg = stageUI.applyCorpseClasses(G.activeCg);
 
   const r = appRef?.renderer;
@@ -2533,6 +2545,7 @@ function createMainController(app) {
     camera: { x: 0, y: 0 },
 
     enter() {
+      ctrlRef = ctrl;
       // 2D Pixelcore world stays true-color; ONLY 3D corpse tableaux remain monochrome B&W by default!
       app.renderer?.setMonochrome?.(false);
       if (app.renderer && typeof app.renderer.end === 'function' && !app.renderer.__nbWrapped) {
@@ -2545,11 +2558,11 @@ function createMainController(app) {
         app.renderer.__nbWrapped = true;
       }
       if (warnStatusEl) warnStatusEl.textContent = '档案已就绪 · 轻触按钮或按空格继续';
+      // Default stays on 'low' (initialized via rendererOptions) so Windows ANGLE/D3D11 FXC never freezes
+      // compiling BFIX GI_CASCADE or rays=2 sun shaders at boot or on the 20s governor upgrade probe.
       const qParam = urlParams.get('q');
       if (qParam === 'low' || qParam === 'med' || qParam === 'high') {
         app.renderer?.setQuality?.(qParam);
-      } else {
-        app.renderer?.setAutoQuality?.({ floor: 'low', ceil: 'high', slowMs: 18.0 });
       }
       stageUI.sync();
       requestAnimationFrame(stageUI.sync);
@@ -2655,7 +2668,7 @@ function createMainController(app) {
       G.phase = 'title';
       applyVisualTarget('cg_title');
       setTimeout(() => veilEl.classList.add('clear'), 120);
-      schedulePrewarm();
+      if (!warnOpen) schedulePrewarm();
     },
 
     update(dt) {
@@ -2668,7 +2681,7 @@ function createMainController(app) {
         if (!watchFx.swapped && u >= 0.5) {
           watchFx.swapped = true;
           watchFx.onMid?.();
-          ctrl.camera.x = Math.round(G.camX);
+          syncCameraForView();
         }
         drawPocketWatchFrame(u, watchFx.dir);
         if (u >= 1) {
@@ -2886,11 +2899,11 @@ function createMainController(app) {
         }
       }
 
-      // Smooth scrolling camera
+      // Smooth scrolling camera (always pinned to x=0 while displaying a 480×270 2D CG!)
       if (!PREVIEW_ID) {
         const targetCam = sw > W ? clamp(protagonist.st.x - W * 0.45, 0, sw - W) : 0;
         G.camX += (targetCam - G.camX) * Math.min(1, dt * 8);
-        ctrl.camera.x = Math.round(G.camX);
+        syncCameraForView();
       }
 
       protagonist.update(dt, { outdoors: isOutdoor, windX: wind.at(protagonist.st.x, ROOM_GROUND) * -10 });
@@ -2933,7 +2946,7 @@ function createMainController(app) {
       setHint(shown ? shown.label : '', Boolean(shown));
     },
 
-    skipRender: () => tableau3d.isActive(),
+    skipRender: () => tableau3d.isActive() || (warnOpen && PREVIEW_ID !== 'warn_screen'),
 
     render(r) {
       const t = r.time;
@@ -3195,6 +3208,7 @@ const app = await createApp({
   width: W,
   height: H,
   seed: 108,
+  rendererOptions: { quality: 'low', nopasses: 'shafts' },
   scenes: { main: createMainController },
   initial: 'main',
 });
